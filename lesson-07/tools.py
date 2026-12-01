@@ -2,8 +2,8 @@ import subprocess
 import time
 import urllib.request
 from pathlib import Path
-from permissions import WORKSPACE, resolve_in_workspace
 
+from permissions import WORKSPACE, resolve_in_workspace
 
 MAX_OUTPUT = 8000  # 工具返回给模型的最大字符数
 TOOLS = {}
@@ -27,6 +27,7 @@ def tool(name, description, parameters):
         return func
 
     return decorator
+
 
 
 def get_schemas():
@@ -117,7 +118,14 @@ def edit_file(path: str, new_text: str, old_text: str):
 )
 def run_shell(command, timeout=30):
     try:
-        p = subprocess.run(command, shell=True, cwd=WORKSPACE, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(
+            command,
+            shell=True,
+            cwd=WORKSPACE,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
 
     except subprocess.TimeoutExpired:
         return f"[超时] 命令执行超过{timeout}秒，已终止。"

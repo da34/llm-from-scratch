@@ -29,6 +29,9 @@ TOOL_RISK = {
     "fetch_url": Risk.CONFIRM,
     "edit_file": Risk.CONFIRM,
     "load_skill": Risk.SAFE,
+    "list_tasks": Risk.SAFE,
+    "schedule_task": Risk.CONFIRM,
+    "cancel_task": Risk.CONFIRM,
 }
 
 # 允许“本次会话一直允许”的工具， run_shell 不在里面。每条命令都要过目
