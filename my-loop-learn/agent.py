@@ -1,10 +1,12 @@
+from json.decoder import JSONDecodeError
 import os
-import subprocess
 from pathlib import Path
+from re import L
 
 from dotenv import load_dotenv
 from openai import OpenAI
 import json
+from tools import excute,get_scheme
 
 load_dotenv()
 
@@ -26,14 +28,16 @@ def run(messages, input, client):
     messages.append({"role": "user", "content": input})
 
     for step in range(1, MAX_STEPS + 1):
-        resp = client.chat.completions.create(model=MODEL, messages=messages, tools=tools)
+        resp = client.chat.completions.create(model=MODEL, messages=messages, tools=get_scheme())
         msg = resp.choices[0].message
         tool_calls = msg.tool_calls
+
         # 没有工具调用了，证明结束了
         if not tool_calls:
             print(f"\n完成，共{step}步，\n{msg.content}")
             return
 
+        messages.append(msg.model_dump(exclude_none=True))
         # 模型要工具调用
         for tool in tool_calls:
             name = tool.function.name
@@ -42,13 +46,12 @@ def run(messages, input, client):
             print(f"{step}步，调用 {name}")
             try:
                 args = json.loads(arguments)
-                print(args)
-                result = TOOL_FUNCS[name](**args)
-            except Exception as e: # 工具出错要告诉模型，可以自我调整
-                print(f"工具执行出错{type(e).__name__}:{e}")
-                result = f"工具执行出错{type(e).__name__}:{e}"
+            except json.JSONDecodeError: # 工具出错要告诉模型，可以自我调整
+                result = "error: 参数不是合法的json"
+            else:
+                result = excute(name, args)
             messages.append({ "role": "tool", "tool_call_id": id, "content": result })
-        messages.append(msg.model_dump(exclude_none=True))
+
 
 
 
