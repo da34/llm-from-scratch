@@ -123,7 +123,7 @@ HEARTBEAT_PROMPT = (f"这是一次例行检查。按下面的要求检查；如�
 def task_input(task):
     head = f"[定时任务 {task['id']}, 无人值守，需要确认的操作会被拒绝]\n"
 
-    if task["kind"] == "heartbest":
+    if task["kind"] == "heartbeat":
         return head + HEARTBEAT_PROMPT + task["prompt"]
 
     return head + task["prompt"]

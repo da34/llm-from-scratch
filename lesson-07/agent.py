@@ -131,13 +131,13 @@ def run(session, user_input, client, model=MODEL, log=print):
 
 
 def main():
-    clinet = make_client()
+    client = make_client()
     session = Session("default")
     while True:
         q = input("你> ").strip()
         if q in ("exit", "quit"):
             break
-        print("\n" + run(session, q, clinet) + "\n")
+        print("\n" + run(session, q, client) + "\n")
         session.save()
 
 if __name__ == "__main__":
