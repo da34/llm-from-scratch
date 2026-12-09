@@ -1,12 +1,12 @@
 from json.decoder import JSONDecodeError
 import os
 from pathlib import Path
-from re import L
 
 from dotenv import load_dotenv
 from openai import OpenAI
 import json
 from tools import excute,get_scheme
+from permissions import PermissionManager
 
 load_dotenv()
 
@@ -22,7 +22,21 @@ BASE_SYSTEM = (
     "必要时调用工具，完成后用简洁的语言汇报结果。"
 )
 
+pems = PermissionManager()
 
+def handle_call(tool):
+    name = tool.function.name
+    try:
+        args = json.loads(tool.function.arguments or "{}")
+    except json.JSONDecodeError: # 工具出错要告诉模型，可以自我调整
+        return "error: 参数不是合法的json"
+
+    decision = pems.check(name, args)
+
+    if not decision.allowed:
+        return f"[权限拒绝]{decision.reason}"
+
+    return excute(name, args)
 
 def run(messages, input, client):
     messages.append({"role": "user", "content": input})
@@ -41,17 +55,10 @@ def run(messages, input, client):
         # 模型要工具调用
         for tool in tool_calls:
             name = tool.function.name
-            arguments = tool.function.arguments
             id = tool.id
             print(f"{step}步，调用 {name}")
-            try:
-                args = json.loads(arguments)
-            except json.JSONDecodeError: # 工具出错要告诉模型，可以自我调整
-                result = "error: 参数不是合法的json"
-            else:
-                result = excute(name, args)
+            result = handle_call(tool)
             messages.append({ "role": "tool", "tool_call_id": id, "content": result })
-
 
 
 
