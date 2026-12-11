@@ -21,6 +21,7 @@ def tool(name, desc, parameters):
             },
             "func": func,
         }
+        return func
 
     return decorator
 
@@ -86,7 +87,7 @@ def excute(name, args) -> str:
         return result
 
 
-    half = MAX_OUTPUT / 2
+    half = int(MAX_OUTPUT / 2)
 
     tailLen = contentLen - half
 
