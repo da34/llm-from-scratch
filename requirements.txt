@@ -2,3 +2,4 @@ openai>=1.0
 pytest
 python-dotenv
 telegram
+langgraph
